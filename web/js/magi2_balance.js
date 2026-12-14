@@ -10,21 +10,33 @@ import { el, fetchJson, widgetValue } from "./magi2_common.js";
 
 const NODE_NAME = "Magi2_Balance";
 
+// ComfyUI's DOM widget container resets native button styling, so the button is
+// styled explicitly to look like a button.
+const BUTTON_STYLE = {
+	padding: "4px 10px",
+	fontSize: "11px",
+	cursor: "pointer",
+	color: "#eee",
+	background: "#3a3a3a",
+	border: "1px solid #555",
+	borderRadius: "4px",
+};
+
 function buildBalance(node) {
 	const container = el("div", {
 		style: { display: "flex", flexDirection: "column", gap: "6px", padding: "4px", width: "100%" },
 	});
 
 	const refreshButton = el("button", {
-		style: { padding: "3px 8px", fontSize: "11px", cursor: "pointer" },
+		style: { ...BUTTON_STYLE, alignSelf: "flex-start" },
 	}, "Refresh");
 
 	const amount = el("div", {
-		style: { fontSize: "20px", fontWeight: "700", color: "#10b981" },
+		style: { fontSize: "20px", fontWeight: "700", color: "#10b981", textAlign: "center" },
 	}, "—");
 
 	const meta = el("div", {
-		style: { fontSize: "11px", color: "#888" },
+		style: { fontSize: "11px", color: "#888", textAlign: "center" },
 	}, "");
 
 	const status = el("div", {

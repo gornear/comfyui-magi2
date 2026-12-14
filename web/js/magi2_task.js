@@ -9,6 +9,18 @@ import { copyText, el, fetchJson, widgetValue } from "./magi2_common.js";
 
 const NODE_NAME = "Magi2_TaskHistory";
 
+// ComfyUI's DOM widget container resets native button styling, so the button is
+// styled explicitly to look like a button.
+const BUTTON_STYLE = {
+	padding: "4px 10px",
+	fontSize: "11px",
+	cursor: "pointer",
+	color: "#eee",
+	background: "#3a3a3a",
+	border: "1px solid #555",
+	borderRadius: "4px",
+};
+
 const STATUS_COLORS = {
 	succeeded: "#10b981",
 	failed: "#ef4444",
@@ -42,7 +54,7 @@ function buildHistory(node) {
 	});
 
 	const refreshButton = el("button", {
-		style: { padding: "3px 8px", fontSize: "11px", cursor: "pointer" },
+		style: { ...BUTTON_STYLE, alignSelf: "flex-start" },
 	}, "Refresh");
 
 	const list = el("div", {

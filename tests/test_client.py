@@ -151,3 +151,23 @@ def test_upload_asset_returns_int_id(monkeypatch):
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: FakeClient())
     asset_id = asyncio.run(client.upload_asset("k", "a.png", b"data", "image/png"))
     assert asset_id == 123456789
+
+
+def test_upload_asset_builds_a_real_multipart_body():
+    """The file content must be a file-like object, not raw bytes.
+
+    httpx's multipart encoder calls .read() on the file content, so passing
+    bytes raises AttributeError at send time. This test builds the real
+    multipart body without any network call.
+    """
+    import httpx
+
+    request = httpx.Request(
+        "POST",
+        "https://api.sandai.cn/v1/assets",
+        files=client._upload_files("a.png", b"data", "image/png"),
+    )
+    body = request.read()
+    assert b'name="file"' in body
+    assert b'filename="a.png"' in body
+    assert b"data" in body

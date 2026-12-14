@@ -19,6 +19,18 @@ const NODE_NAME = "Magi2_AssetManager";
 
 const { api } = window.comfyAPI?.api ?? {};
 
+// ComfyUI's DOM widget container resets native button styling, so buttons are
+// styled explicitly to look like buttons.
+const BUTTON_STYLE = {
+	padding: "4px 10px",
+	fontSize: "11px",
+	cursor: "pointer",
+	color: "#eee",
+	background: "#3a3a3a",
+	border: "1px solid #555",
+	borderRadius: "4px",
+};
+
 function buildPicker(node) {
 	const container = el("div", {
 		style: { display: "flex", flexDirection: "column", gap: "6px", padding: "4px", width: "100%" },
@@ -31,11 +43,11 @@ function buildPicker(node) {
 	});
 
 	const uploadButton = el("button", {
-		style: { padding: "3px 8px", fontSize: "11px", cursor: "pointer" },
+		style: BUTTON_STYLE,
 	}, "Upload selected");
 
 	const verifyButton = el("button", {
-		style: { padding: "3px 8px", fontSize: "11px", cursor: "pointer" },
+		style: BUTTON_STYLE,
 	}, "Verify against server");
 
 	const search = el("input", {
@@ -97,7 +109,7 @@ function buildPicker(node) {
 						el("div", { style: { fontSize: "10px", color: "#888", wordBreak: "break-all" } }, String(asset.assetId)),
 					]),
 					el("button", {
-						style: { padding: "2px 6px", fontSize: "10px", cursor: "pointer" },
+						style: { ...BUTTON_STYLE, padding: "2px 6px", fontSize: "10px" },
 						onclick: async (event) => {
 							event.stopPropagation();
 							await removeAsset(asset);

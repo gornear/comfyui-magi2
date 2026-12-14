@@ -11,6 +11,7 @@ idempotent, so they are never retried: a resend would create a duplicate task
 """
 
 import asyncio
+import io as _io
 import logging
 import random
 
@@ -186,11 +187,20 @@ async def wait_for_generation(
         elapsed += poll_interval
 
 
+def _upload_files(filename: str, data: bytes, content_type: str) -> dict:
+    """Build the multipart ``files`` mapping for one upload.
+
+    httpx's multipart encoder calls ``.read()`` on the file content, so the
+    content must be a file-like object; raw bytes raise ``AttributeError`` at
+    send time.
+    """
+    return {"file": (filename, _io.BytesIO(data), content_type)}
+
+
 async def upload_asset(api_key: str, filename: str, data: bytes, content_type: str) -> int:
     """Upload one file and return its numeric asset id. Never retried."""
     url = f"{API_BASE}{ASSETS_PATH}"
-    files = {"file": (filename, data, content_type)}
-    payload = await _request("POST", url, api_key, retryable=False, files=files)
+    payload = await _request("POST", url, api_key, retryable=False, files=_upload_files(filename, data, content_type))
     asset_id = payload.get("id")
     if asset_id is None:
         raise Magi2Error("MissingAssetId", f"Upload response had no id: {payload}")
