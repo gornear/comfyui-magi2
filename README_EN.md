@@ -24,7 +24,7 @@ and audio), at 1080p, 1–30 seconds.
 | **Magi2 Query Task** | Fetch a task by id and wait for its video |
 | **Magi2 Asset Manager** | Upload local media, list uploaded assets, click to copy an id, delete, verify existence |
 | **Magi2 Asset ID** | Type an asset id and get an `asset://` reference |
-| **Magi2 Task History** | List successful tasks (resolution, duration, status, created time); click to query live and play the video; a Copy ID button copies the task id; hover for details |
+| **Magi2 Task History** | List successful tasks (resolution, duration, status, created time); click to query live and play the video; Copy ID / Copy Prompt buttons copy the task id and prompt; hover for details |
 | **Magi2 Balance** | Show the organization's available balance, with a Refresh button; no outputs |
 
 Other features:

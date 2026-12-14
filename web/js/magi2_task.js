@@ -141,6 +141,15 @@ function buildHistory(node) {
 							status.textContent = ok ? `Copied ${task.taskId}` : `Copy failed for ${task.taskId}`;
 						},
 					}, "Copy ID"),
+					el("button", {
+						style: { ...BUTTON_STYLE, padding: "2px 6px", fontSize: "10px" },
+						title: "Copy the prompt",
+						onclick: async (event) => {
+							event.stopPropagation();
+							const ok = await copyText(String(task.prompt || ""));
+							status.textContent = ok ? "Copied prompt" : "Copy failed for prompt";
+						},
+					}, "Copy Prompt"),
 				]),
 				details,
 			]);
