@@ -71,7 +71,7 @@ Upload limits (from the official docs):
 
 ```bash
 cd ComfyUI/custom_nodes
-git clone <this repository> comfyui-magi2
+git clone https://github.com/gornear/comfyui-magi2
 pip install -r comfyui-magi2/requirements.txt
 ```
 

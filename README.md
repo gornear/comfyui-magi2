@@ -67,7 +67,7 @@ magi-2 **不接受内联 base64**。参考素材只有两种来源：
 
 ```bash
 cd ComfyUI/custom_nodes
-git clone <本仓库地址> comfyui-magi2
+git clone https://github.com/gornear/comfyui-magi2
 pip install -r comfyui-magi2/requirements.txt
 ```
 
