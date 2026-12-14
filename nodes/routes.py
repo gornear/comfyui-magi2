@@ -12,6 +12,7 @@ Security notes:
 
 import asyncio
 import logging
+import time
 
 from aiohttp import web
 
@@ -22,6 +23,47 @@ LOGGER = logging.getLogger("magi2")
 # The asset query endpoint allows 20 requests per minute per organization.
 # Five concurrent requests stay well under that while still being fast.
 SWEEP_CONCURRENCY = 5
+
+# A signed asset URL is valid for 60 minutes. A URL fetched at or before this
+# age is treated as stale and re-fetched before use.
+URL_TTL_SECONDS = 60 * 60
+
+
+class RateLimiter:
+    """A sliding-window limiter for the asset query endpoint.
+
+    The API allows 20 asset queries per 60 seconds per organization. This
+    tracks the timestamps of recent calls and waits only as long as needed
+    when the window is full, so a small ledger is fetched instantly and a
+    large one is spread out to fit the limit.
+    """
+
+    def __init__(self, max_calls: int = 20, window: float = 60.0):
+        self.max_calls = max_calls
+        self.window = window
+        self._calls: list[float] = []
+        self._lock = asyncio.Lock()
+
+    async def acquire(self) -> None:
+        async with self._lock:
+            while True:
+                now = time.monotonic()
+                self._calls = [t for t in self._calls if now - t < self.window]
+                if len(self._calls) < self.max_calls:
+                    self._calls.append(now)
+                    return
+                await asyncio.sleep(self.window - (now - self._calls[0]))
+
+
+ASSET_LIMITER = RateLimiter()
+
+
+def _url_is_fresh(record: dict, now: float) -> bool:
+    """Return True when the record's cached URL is still within its TTL."""
+    fetched_at = record.get("urlFetchedAt")
+    if not record.get("url") or fetched_at is None:
+        return False
+    return (now - float(fetched_at)) < URL_TTL_SECONDS
 
 
 def _error(message: str, status: int = 400) -> web.Response:
@@ -38,17 +80,25 @@ async def _sweep_assets(api_key: str, records: list[dict]) -> list[dict]:
 
     ``GET /v1/assets/{id}`` returns only a signed URL, so this confirms
     existence and yields a fresh URL; it cannot recover filename, type, or
-    upload time. Runs with bounded concurrency to respect the rate limit.
+    upload time. A record whose cached URL is still fresh is left untouched,
+    so a manual verify only re-fetches what has expired. Runs with bounded
+    concurrency and a sliding-window limiter to respect the rate limit.
     """
     semaphore = asyncio.Semaphore(SWEEP_CONCURRENCY)
+    now = time.time()
 
     async def check(record: dict) -> dict:
         result = dict(record)
+        if _url_is_fresh(record, now):
+            result["missing"] = False
+            return result
         async with semaphore:
+            await ASSET_LIMITER.acquire()
             try:
                 asset = await client.get_asset(api_key, str(record.get("assetId")))
                 result["missing"] = False
                 result["url"] = asset.get("url") or ""
+                result["urlFetchedAt"] = time.time()
             except client.Magi2Error as exc:
                 if exc.code in ("asset_not_found", "HTTP404"):
                     result["missing"] = True
@@ -78,9 +128,15 @@ async def handle_assets(request: web.Request) -> web.Response:
     return web.json_response({"items": records})
 
 
+def _existing_filenames(storage_dir: str) -> set[str]:
+    """Return the filenames already recorded in the asset ledger."""
+    return {str(r.get("filename")) for r in ledger.read_assets(storage_dir) if r.get("filename")}
+
+
 async def handle_upload(request: web.Request) -> web.Response:
     storage_dir = request.query.get("storage_dir", "")
     api_key_name = request.query.get("api_key_name", "")
+    force = request.query.get("force") == "1"
     try:
         api_key = config.get_api_key(api_key_name)
     except config.ConfigError as exc:
@@ -91,6 +147,8 @@ async def handle_upload(request: web.Request) -> web.Response:
     if field is None or field.name != "file":
         return _error("Expected a single 'file' field.")
     filename = field.filename or "upload"
+    if not force and filename in _existing_filenames(storage_dir):
+        return web.json_response({"skipped": filename, "reason": "already recorded"})
     data = await field.read(decode=False)
     content_type = field.headers.get("Content-Type") or "application/octet-stream"
     try:

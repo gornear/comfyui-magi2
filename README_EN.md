@@ -97,6 +97,31 @@ directory), so another machine sees the same records.
 - **`tasks.json`**: written only when a task **succeeds**. Each record holds the
   prompt, duration, aspect ratio, resolution, seed, and video URL.
 
+## Asset Manager previews and rate limiting
+
+When the Asset Manager opens, it fetches a **signed preview URL** for each
+record, used to show image thumbnails, video first frames, and an audio icon.
+Clicking a row opens a large preview: an image, a playable video, or a playable
+audio clip.
+
+- **A signed URL is valid for 60 minutes.** Rows whose link has expired show a
+  `stale` badge; clicking one re-fetches that link before opening the preview.
+  **Note: 60 minutes is a hard boundary** — the link fails at the moment it
+  expires, so in rare cases a click may fail; click again.
+- **Fetching is bound by the API rate limit**: asset queries allow **20 per 60
+  seconds**. The Asset Manager uses a sliding-window limiter that fits this
+  automatically — up to 20 records are fetched instantly, and more are spread
+  out (for example, 100 records take about 5 minutes) without tripping the
+  limit.
+- **Verify against server** re-fetches only the **expired** links and reuses the
+  fresh ones, avoiding needless requests.
+
+## Same-name files
+
+Uploads skip files whose name is already in the local ledger, and the status
+line reports how many were skipped. Tick **Force upload** to ignore the check
+and upload anyway (the server assigns a new id even for a same-name file).
+
 ## Retry policy
 
 The Sand AI API distinguishes idempotent from non-idempotent calls:
