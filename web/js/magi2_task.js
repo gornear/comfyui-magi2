@@ -132,6 +132,15 @@ function buildHistory(node) {
 					task.duration ? el("span", { style: { fontSize: "10px", color: "#aaa" } }, `${task.duration}s`) : null,
 					el("span", { style: { fontSize: "10px", color: "#888" } }, shortTime(task.createdAt)),
 					expired ? el("span", { style: { color: "#ef4444", fontSize: "10px" } }, "expired") : null,
+					el("button", {
+						style: { ...BUTTON_STYLE, padding: "2px 6px", fontSize: "10px", marginLeft: "auto" },
+						title: "Copy the task id",
+						onclick: async (event) => {
+							event.stopPropagation();
+							const ok = await copyText(String(task.taskId));
+							status.textContent = ok ? `Copied ${task.taskId}` : `Copy failed for ${task.taskId}`;
+						},
+					}, "Copy ID"),
 				]),
 				details,
 			]);

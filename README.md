@@ -23,7 +23,7 @@ magi-2 支持文生视频和参考生视频（参考图片 / 视频 / 音频）�
 | **Magi2 Query Task** | 按任务 ID 查询并等待出片 |
 | **Magi2 Asset Manager** | 上传本地素材、列出已上传素材、点击复制 ID、删除、校验存在性 |
 | **Magi2 Asset ID** | 手动填写 asset id，输出 `asset://` 引用 |
-| **Magi2 Task History** | 列出成功任务（分辨率、时长、状态、生成时间），点击实时查询并播放视频，悬浮显示详情 |
+| **Magi2 Task History** | 列出成功任务（分辨率、时长、状态、生成时间），点击实时查询并播放视频，Copy ID 按钮复制任务 ID，悬浮显示详情 |
 | **Magi2 Balance** | 显示组织可用余额，带 Refresh 按钮，无输出 |
 
 其他特性：
