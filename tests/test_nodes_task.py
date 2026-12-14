@@ -19,3 +19,7 @@ def test_raise_if_terminal_raises_on_failed():
 def test_raise_if_terminal_raises_on_canceled():
     with pytest.raises(nodes_task.TaskTerminalError):
         nodes_task.raise_if_terminal({"status": "canceled"})
+
+
+def test_task_history_node_exists():
+    assert nodes_task.Magi2TaskHistory is not None

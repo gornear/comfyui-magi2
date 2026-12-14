@@ -13,3 +13,7 @@ def test_build_asset_uri_keeps_existing_scheme():
 def test_build_asset_uri_rejects_empty():
     with pytest.raises(ValueError):
         nodes_asset.build_asset_uri("  ")
+
+
+def test_asset_manager_node_exists():
+    assert nodes_asset.Magi2AssetManager is not None
