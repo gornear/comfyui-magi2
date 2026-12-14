@@ -1,0 +1,1071 @@
+{
+  "id": "65f34f91-713c-4d5e-ac6c-bb52d549a6c8",
+  "revision": 0,
+  "last_node_id": 36,
+  "last_link_id": 29,
+  "nodes": [
+    {
+      "id": 2,
+      "type": "PrimitiveString",
+      "pos": [
+        617.2867214421001,
+        292.04442189784754
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.45.2",
+        "Node name for S&R": "PrimitiveString"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "title": "FileName",
+      "widgets_values": [
+        "video/magi2"
+      ],
+      "widgets_values_named": {
+        "value": "video/magi2"
+      }
+    },
+    {
+      "id": 4,
+      "type": "ArkSD_Texts",
+      "pos": [
+        617.2867214421001,
+        527.7261655704042
+      ],
+      "size": [
+        270,
+        138
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "properties": {
+        "aux_id": "gornear/comfyui-arksd",
+        "ver": "aaab7d06492f8421680436894c0d033d81ab5c97",
+        "Node name for S&R": "ArkSD_Texts"
+      },
+      "inputs": [
+        {
+          "name": "texts",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "texts.text_1",
+          "type": "STRING",
+          "link": 1
+        },
+        {
+          "name": "texts.text_2",
+          "shape": 7,
+          "type": "STRING",
+          "link": 10
+        },
+        {
+          "name": "texts.text_3",
+          "shape": 7,
+          "type": "STRING",
+          "link": 11
+        },
+        {
+          "name": "texts.text_4",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "widgets_values": [
+        "-"
+      ],
+      "widgets_values_named": {
+        "delimiter": "-"
+      }
+    },
+    {
+      "id": 5,
+      "type": "ArkSD_SaveVideo",
+      "pos": [
+        927.0559862562571,
+        292.04442189784754
+      ],
+      "size": [
+        361.4286492537924,
+        178
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "properties": {
+        "aux_id": "gornear/comfyui-arksd",
+        "ver": "aaab7d06492f8421680436894c0d033d81ab5c97",
+        "Node name for S&R": "ArkSD_SaveVideo"
+      },
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 6
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "video/happywan",
+        "mp4",
+        "h264",
+        "medium",
+        23,
+        "flac"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/happywan",
+        "container": "mp4",
+        "video_codec": "h264",
+        "preset": "medium",
+        "crf": 23,
+        "audio_codec": "flac"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Magi2_ReferenceToVideo",
+      "pos": [
+        -60.6399621243483,
+        234.9308830313325
+      ],
+      "size": [
+        611.8329293387083,
+        1100.2254876071074
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "properties": {
+        "aux_id": "comfyui-magi2.git",
+        "ver": "1c40362188beef726f7ba354ffc5b1d17c292fe0",
+        "Node name for S&R": "Magi2_ReferenceToVideo"
+      },
+      "inputs": [
+        {
+          "name": "reference_images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "reference_images.reference_image_0",
+          "shape": 7,
+          "type": "STRING",
+          "link": 12
+        },
+        {
+          "name": "reference_images.reference_image_1",
+          "shape": 7,
+          "type": "STRING",
+          "link": 17
+        },
+        {
+          "name": "reference_images.reference_image_2",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "reference_videos",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "reference_videos.reference_video_0",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "reference_audios",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "reference_audios.reference_audio_0",
+          "shape": 7,
+          "type": "STRING",
+          "link": 18
+        },
+        {
+          "name": "reference_audios.reference_audio_1",
+          "shape": 7,
+          "type": "STRING",
+          "link": 19
+        },
+        {
+          "name": "reference_audios.reference_audio_2",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            6
+          ]
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "Sand-Main",
+        "magi-2",
+        "",
+        30,
+        "9:16",
+        "1080p",
+        false,
+        true,
+        3953785504,
+        "randomize",
+        false,
+        "",
+        false,
+        "",
+        1800,
+        10
+      ],
+      "widgets_values_named": {
+        "api_key_name": "Sand-Main",
+        "model": "magi-2",
+        "prompt": "",
+        "duration": 30,
+        "aspect_ratio": "9:16",
+        "resolution": "1080p",
+        "enhance_prompt": false,
+        "generate_audio": true,
+        "seed": 3953785504,
+        "control_after_generate": "randomize",
+        "watermark": false,
+        "safety_identifier": "",
+        "non_blocking": false,
+        "storage_dir": "",
+        "timeout": 1800,
+        "poll_interval": 10
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 8,
+      "type": "Magi2_AssetManager",
+      "pos": [
+        -818.6018455856196,
+        325.2131130418427
+      ],
+      "size": [
+        347.2913073254784,
+        825.9770856584607
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "aux_id": "comfyui-magi2.git",
+        "ver": "1c40362188beef726f7ba354ffc5b1d17c292fe0",
+        "Node name for S&R": "Magi2_AssetManager"
+      },
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "Sand-Main",
+        "",
+        ""
+      ],
+      "widgets_values_named": {
+        "api_key_name": "Sand-Main",
+        "storage_dir": "",
+        "magi2_asset_picker": ""
+      }
+    },
+    {
+      "id": 13,
+      "type": "PrimitiveString",
+      "pos": [
+        617.2867214421001,
+        409.88529373412587
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.45.2",
+        "Node name for S&R": "PrimitiveString"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "title": "scene",
+      "widgets_values": [
+        "00"
+      ],
+      "widgets_values_named": {
+        "value": "00"
+      }
+    },
+    {
+      "id": 15,
+      "type": "Magi2_Balance",
+      "pos": [
+        -410.94175426466626,
+        1149.3706772241485
+      ],
+      "size": [
+        270,
+        138.00000000000006
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "aux_id": "comfyui-magi2.git",
+        "ver": "c5b6d25a8a1e3a721529143c39b746f4f68d40ee",
+        "Node name for S&R": "Magi2_Balance"
+      },
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "Sand-Main",
+        ""
+      ],
+      "widgets_values_named": {
+        "api_key_name": "Sand-Main",
+        "magi2_balance_display": ""
+      }
+    },
+    {
+      "id": 16,
+      "type": "Magi2_AssetID",
+      "pos": [
+        -439.88596829743204,
+        325.2131130418427
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "aux_id": "comfyui-magi2.git",
+        "ver": "c5b6d25a8a1e3a721529143c39b746f4f68d40ee",
+        "Node name for S&R": "Magi2_AssetID"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "asset",
+          "type": "STRING",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "asset_id": ""
+      }
+    },
+    {
+      "id": 23,
+      "type": "Fast Groups Bypasser (rgthree)",
+      "pos": [
+        -332.5580189222751,
+        1432.9390013239229
+      ],
+      "size": [
+        247.2955078125,
+        250
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "matchColors": "",
+        "matchTitle": "",
+        "showNav": true,
+        "showAllGraphs": true,
+        "sort": "position",
+        "customSortAlphabet": "",
+        "toggleRestriction": "default"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "OPT_CONNECTION",
+          "type": "*",
+          "links": null
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "Magi2_AssetID",
+      "pos": [
+        -439.88596829743204,
+        449.1278895754539
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "aux_id": "comfyui-magi2.git",
+        "ver": "c5b6d25a8a1e3a721529143c39b746f4f68d40ee",
+        "Node name for S&R": "Magi2_AssetID"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "asset",
+          "type": "STRING",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "asset_id": ""
+      }
+    },
+    {
+      "id": 26,
+      "type": "Magi2_AssetID",
+      "pos": [
+        -439.88596829743204,
+        573.0426661090651
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "aux_id": "comfyui-magi2.git",
+        "ver": "c5b6d25a8a1e3a721529143c39b746f4f68d40ee",
+        "Node name for S&R": "Magi2_AssetID"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "asset",
+          "type": "STRING",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "asset_id": ""
+      }
+    },
+    {
+      "id": 27,
+      "type": "Magi2_AssetID",
+      "pos": [
+        -439.88596829743204,
+        696.9574426426763
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "properties": {
+        "aux_id": "comfyui-magi2.git",
+        "ver": "c5b6d25a8a1e3a721529143c39b746f4f68d40ee",
+        "Node name for S&R": "Magi2_AssetID"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "asset",
+          "type": "STRING",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "asset_id": ""
+      }
+    },
+    {
+      "id": 28,
+      "type": "Magi2_QueryTask",
+      "pos": [
+        69.49720939950919,
+        1572.5580375952013
+      ],
+      "size": [
+        270,
+        190
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 4,
+      "properties": {
+        "aux_id": "comfyui-magi2.git",
+        "ver": "5ced76eff73ea3a1a3145ccf4e18b277fd704064",
+        "Node name for S&R": "Magi2_QueryTask"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            23
+          ]
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": [
+            24
+          ]
+        },
+        {
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "Sand-Main",
+        "",
+        1800,
+        10
+      ],
+      "widgets_values_named": {
+        "api_key_name": "Sand-Main",
+        "task_id": "",
+        "timeout": 1800,
+        "poll_interval": 10
+      }
+    },
+    {
+      "id": 29,
+      "type": "PrimitiveString",
+      "pos": [
+        408.05798105403534,
+        1494.6291493702238
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 4,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.45.2",
+        "Node name for S&R": "PrimitiveString"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "title": "FileName",
+      "widgets_values": [
+        "video/magi2"
+      ],
+      "widgets_values_named": {
+        "value": "video/magi2"
+      }
+    },
+    {
+      "id": 30,
+      "type": "PrimitiveString",
+      "pos": [
+        408.05798105403534,
+        1628.2621941214773
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 4,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.45.2",
+        "Node name for S&R": "PrimitiveString"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            21
+          ]
+        }
+      ],
+      "title": "scene",
+      "widgets_values": [
+        "00"
+      ],
+      "widgets_values_named": {
+        "value": "00"
+      }
+    },
+    {
+      "id": 31,
+      "type": "ArkSD_Texts",
+      "pos": [
+        408.05798105403534,
+        1761.8952388727307
+      ],
+      "size": [
+        270,
+        138
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 4,
+      "properties": {
+        "aux_id": "gornear/comfyui-arksd",
+        "ver": "aaab7d06492f8421680436894c0d033d81ab5c97",
+        "Node name for S&R": "ArkSD_Texts"
+      },
+      "inputs": [
+        {
+          "name": "texts",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "texts.text_1",
+          "type": "STRING",
+          "link": 20
+        },
+        {
+          "name": "texts.text_2",
+          "shape": 7,
+          "type": "STRING",
+          "link": 21
+        },
+        {
+          "name": "texts.text_3",
+          "shape": 7,
+          "type": "STRING",
+          "link": 24
+        },
+        {
+          "name": "texts.text_4",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            22
+          ]
+        }
+      ],
+      "widgets_values": [
+        "-"
+      ],
+      "widgets_values_named": {
+        "delimiter": "-"
+      }
+    },
+    {
+      "id": 32,
+      "type": "ArkSD_SaveVideo",
+      "pos": [
+        770.459194253388,
+        1572.5580375952013
+      ],
+      "size": [
+        361.4286492537924,
+        178
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 4,
+      "properties": {
+        "aux_id": "gornear/comfyui-arksd",
+        "ver": "aaab7d06492f8421680436894c0d033d81ab5c97",
+        "Node name for S&R": "ArkSD_SaveVideo"
+      },
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 23
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "video/happywan",
+        "mp4",
+        "h264",
+        "medium",
+        23,
+        "flac"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/happywan",
+        "container": "mp4",
+        "video_codec": "h264",
+        "preset": "medium",
+        "crf": 23,
+        "audio_codec": "flac"
+      }
+    },
+    {
+      "id": 33,
+      "type": "Magi2_TaskHistory",
+      "pos": [
+        575.1110240122866,
+        934.8885682614982
+      ],
+      "size": [
+        774.5056171569726,
+        400.26780237694175
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "properties": {
+        "aux_id": "comfyui-magi2.git",
+        "ver": "5ced76eff73ea3a1a3145ccf4e18b277fd704064",
+        "Node name for S&R": "Magi2_TaskHistory"
+      },
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "Sand-Main",
+        "",
+        ""
+      ],
+      "widgets_values_named": {
+        "api_key_name": "Sand-Main",
+        "storage_dir": "",
+        "magi2_task_history": ""
+      }
+    },
+    {
+      "id": 34,
+      "type": "Note",
+      "pos": [
+        916.6766519455956,
+        548.8548851694524
+      ],
+      "size": [
+        399.99999999999994,
+        306
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "This workflow uses two nodes from comfyui-arksd (a separate custom node pack):\nArkSD_SaveVideo, and ArkSD_Texts.\n\nYou have two options:\n1. Install comfyui-arksd: https://github.com/gornear/comfyui-arksd\n2. Replace them with built-in ComfyUI nodes:\n   - ArkSD_SaveVideo  -> SaveVideo / SaveWEBM\n   - ArkSD_Texts      -> a text concatenate node (it joins several text inputs into one)\n"
+      ],
+      "widgets_values_named": {
+        "text": "This workflow uses two nodes from comfyui-arksd (a separate custom node pack):\nArkSD_SaveVideo, and ArkSD_Texts.\n\nYou have two options:\n1. Install comfyui-arksd: https://github.com/gornear/comfyui-arksd\n2. Replace them with built-in ComfyUI nodes:\n   - ArkSD_SaveVideo  -> SaveVideo / SaveWEBM\n   - ArkSD_Texts      -> a text concatenate node (it joins several text inputs into one)\n"
+      },
+      "color": "#322",
+      "bgcolor": "#533"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      4,
+      1,
+      "STRING"
+    ],
+    [
+      10,
+      13,
+      0,
+      4,
+      2,
+      "STRING"
+    ],
+    [
+      11,
+      7,
+      1,
+      4,
+      3,
+      "STRING"
+    ],
+    [
+      12,
+      16,
+      0,
+      7,
+      1,
+      "STRING"
+    ],
+    [
+      19,
+      27,
+      0,
+      7,
+      8,
+      "STRING"
+    ],
+    [
+      18,
+      26,
+      0,
+      7,
+      7,
+      "STRING"
+    ],
+    [
+      17,
+      24,
+      0,
+      7,
+      2,
+      "STRING"
+    ],
+    [
+      20,
+      29,
+      0,
+      31,
+      1,
+      "STRING"
+    ],
+    [
+      21,
+      30,
+      0,
+      31,
+      2,
+      "STRING"
+    ],
+    [
+      24,
+      28,
+      1,
+      31,
+      3,
+      "STRING"
+    ],
+    [
+      6,
+      7,
+      0,
+      5,
+      0,
+      "VIDEO"
+    ],
+    [
+      3,
+      4,
+      0,
+      5,
+      1,
+      "STRING"
+    ],
+    [
+      23,
+      28,
+      0,
+      32,
+      0,
+      "VIDEO"
+    ],
+    [
+      22,
+      31,
+      0,
+      32,
+      1,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 2,
+      "title": "User Input",
+      "bounding": [
+        -856.3244811676623,
+        204.93088303133254,
+        771.7664622453872,
+        1130.2254876071074
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Video Output",
+      "bounding": [
+        575.1110240122866,
+        204.9308830313325,
+        774.5056171569727,
+        665.1947136583935
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Query Task",
+      "bounding": [
+        -60.6399621243483,
+        1369.919342210212,
+        1322.6649771553878,
+        616.6857038225303
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6363636363636609,
+      "offset": [
+        1068.4937384060015,
+        -82.62696051631679
+      ]
+    },
+    "frontendVersion": "1.61.19",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true
+  },
+  "version": 0.4,
+  "seed_widgets": {
+    "7": 8
+  }
+}
