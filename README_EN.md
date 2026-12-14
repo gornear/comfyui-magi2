@@ -15,6 +15,10 @@ and audio), at 1080p, 1–30 seconds.
 > and `tasks.json`), and the Asset Manager and Task History nodes read them to
 > show a list. This is a hard API limit, not a design choice.
 
+## Preview
+
+![preview](image/example.jpg)
+
 ## Nodes
 
 | Node | Description |

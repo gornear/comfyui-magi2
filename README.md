@@ -14,6 +14,10 @@ magi-2 支持文生视频和参考生视频（参考图片 / 视频 / 音频）�
 > 在本地维护两份账本（`assets.json` 和 `tasks.json`），Asset Manager 和
 > Task History 节点读取它们来显示列表。这是 API 的硬限制，不是设计选择。
 
+## 预览
+
+![预览](image/example.jpg)
+
 ## 功能
 
 | 节点 | 说明 |
