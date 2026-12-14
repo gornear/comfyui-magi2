@@ -1,12 +1,15 @@
 """Balance node.
 
-``Magi2 Balance`` reports the organization's available balance, currency, and
-snapshot time from ``GET /v1/balance``.
+``Magi2 Balance`` is a pure UI node: it has no outputs and no execution work.
+Its frontend extension fetches the organization's available balance from
+``GET /v1/balance`` through the ``/magi2/balance`` route and shows it, with a
+Refresh button. The balance is fetched when the node opens, when the credential
+changes, and when Refresh is clicked; there is no timer.
 """
 
 from comfy_api.latest import io
 
-from . import client, config
+from . import config
 
 
 class Magi2Balance(io.ComfyNode):
@@ -16,7 +19,7 @@ class Magi2Balance(io.ComfyNode):
             node_id="Magi2_Balance",
             display_name="Magi2 Balance",
             category="api node/Magi2",
-            description="Query the Sand AI organization's available balance.",
+            description="Show the Sand AI organization's available balance.",
             inputs=[
                 io.Combo.Input(
                     "api_key_name",
@@ -24,19 +27,11 @@ class Magi2Balance(io.ComfyNode):
                     tooltip="Which entry of api_keys.json to use.",
                 ),
             ],
-            outputs=[
-                io.String.Output("balance", tooltip="Available balance as a decimal string."),
-                io.String.Output("currency", tooltip="Currency code, for example CNY."),
-                io.String.Output("as_of", tooltip="Balance snapshot time (UTC RFC 3339)."),
-            ],
+            outputs=[],
+            is_output_node=False,
         )
 
     @classmethod
-    async def execute(cls, api_key_name="") -> io.NodeOutput:
-        api_key = config.get_api_key(api_key_name)
-        payload = await client.get_balance(api_key)
-        return io.NodeOutput(
-            str(payload.get("availableBalance") or "0.00"),
-            str(payload.get("currency") or ""),
-            str(payload.get("asOf") or ""),
-        )
+    def execute(cls, api_key_name="") -> io.NodeOutput:
+        # Everything happens in the frontend extension; there is nothing to run.
+        return io.NodeOutput()

@@ -24,7 +24,7 @@ magi-2 支持文生视频和参考生视频（参考图片 / 视频 / 音频）�
 | **Magi2 Asset Manager** | 上传本地素材、列出已上传素材、点击复制 ID、删除、校验存在性 |
 | **Magi2 Asset ID** | 手动填写 asset id，输出 `asset://` 引用 |
 | **Magi2 Task History** | 列出成功任务，悬浮显示详情，点击复制任务 ID |
-| **Magi2 Balance** | 查询组织可用余额 |
+| **Magi2 Balance** | 显示组织可用余额，带 Refresh 按钮，无输出 |
 
 其他特性：
 

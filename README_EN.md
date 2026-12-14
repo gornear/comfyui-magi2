@@ -25,7 +25,7 @@ and audio), at 1080p, 1–30 seconds.
 | **Magi2 Asset Manager** | Upload local media, list uploaded assets, click to copy an id, delete, verify existence |
 | **Magi2 Asset ID** | Type an asset id and get an `asset://` reference |
 | **Magi2 Task History** | List successful tasks, hover for details, click to copy the task id |
-| **Magi2 Balance** | Query the organization's available balance |
+| **Magi2 Balance** | Show the organization's available balance, with a Refresh button; no outputs |
 
 Other features:
 
