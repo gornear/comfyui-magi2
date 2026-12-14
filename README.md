@@ -32,6 +32,14 @@ magi-2 支持文生视频和参考生视频（参考图片 / 视频 / 音频）�
 - 参考素材用 `asset://` 引用或公网 HTTPS URL
 - 生成节点输出 `video`、`task_id`、`status`、`seed`
 
+## 生成节点的参数
+
+- **`safety_identifier`**：Sand AI API 的可选参数，用于内容安全追溯（终端用户
+  或业务侧标识，1–64 个不含空白的可打印 ASCII 字符）。个人使用**留空即可**，
+  留空时不会发送该字段。
+- **`storage_dir`**：任务成功时 `tasks.json` 写到哪里。留空用默认目录。
+  **必须和 Task History 节点填一致**，详见下面的“本地账本”。
+
 ## 素材规则
 
 magi-2 **不接受内联 base64**。参考素材只有两种来源：
@@ -82,9 +90,20 @@ pip install -r comfyui-magi2/requirements.txt
 ## 本地账本
 
 `assets.json` 和 `tasks.json` 默认放在 ComfyUI 的
-`output/magi2_assets/` 下。Asset Manager 和 Task History 节点都有
-`storage_dir` 参数，可以改成同步盘路径（如 Dropbox 目录），这样换机器也能
-读到同一份记录。
+`output/magi2_assets/` 下。
+
+**三个节点都有 `storage_dir` 参数，必须填一致**：
+
+| 节点 | 读/写 |
+|---|---|
+| **Magi2 Text to Video** / **Magi2 Reference to Video** | 任务成功时**写** `tasks.json` |
+| **Magi2 Task History** | **读** `tasks.json` |
+| **Magi2 Asset Manager** | **读写** `assets.json` |
+
+留空表示用默认目录。如果改成同步盘路径（如 Dropbox 目录），**生成节点和
+Task History 必须填同一个路径**，否则生成节点写到 A 目录、Task History 读
+B 目录，就看不到任务记录。Asset Manager 的 `storage_dir` 独立控制
+`assets.json` 的位置。
 
 - **`assets.json`**：上传成功后立即写入。因为服务器不给你列表，本地记录是
   唯一能管理素材的手段。**如果本地记录丢了，服务器上的 asset 就无法枚举、

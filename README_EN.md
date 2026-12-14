@@ -33,6 +33,16 @@ Other features:
 - References use `asset://` or a public HTTPS URL
 - Generation nodes output `video`, `task_id`, `status`, and `seed`
 
+## Generation node parameters
+
+- **`safety_identifier`**: an optional Sand AI API parameter for content-safety
+traceability (an end-user or business identifier, 1–64 printable ASCII
+characters without whitespace). For personal use, **leave it empty**; an empty
+value is not sent.
+- **`storage_dir`**: where `tasks.json` is written on success. Empty uses the
+default directory. **It must match the Task History node**; see "Local ledgers"
+below.
+
 ## Media rules
 
 magi-2 **does not accept inline base64**. A reference has only two sources:
@@ -85,9 +95,21 @@ Create `api_keys.json` under `comfyui-magi2/` (copy `api_keys.json.example`):
 ## Local ledgers
 
 `assets.json` and `tasks.json` default to ComfyUI's
-`output/magi2_assets/`. Both the Asset Manager and Task History nodes have a
-`storage_dir` input that can point at a synced folder (such as a Dropbox
-directory), so another machine sees the same records.
+`output/magi2_assets/`.
+
+**All three nodes have a `storage_dir` input, and they must match:**
+
+| Node | Reads / writes |
+|---|---|
+| **Magi2 Text to Video** / **Magi2 Reference to Video** | **writes** `tasks.json` on success |
+| **Magi2 Task History** | **reads** `tasks.json` |
+| **Magi2 Asset Manager** | **reads and writes** `assets.json` |
+
+An empty value means the default directory. If you point it at a synced folder
+(such as a Dropbox directory), **the generation nodes and Task History must use
+the same path**, or the generation node writes to one directory while Task
+History reads another and the task never appears. The Asset Manager's
+`storage_dir` independently controls where `assets.json` lives.
 
 - **`assets.json`**: written immediately after a successful upload. Because the
   server gives no list, the local record is the only way to manage assets. **If
