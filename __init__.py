@@ -18,4 +18,22 @@ except ImportError:  # pragma: no cover - only hit on a broken install
     )
     raise
 
+try:
+    from .nodes.nodes_video import Magi2ReferenceToVideo, Magi2TextToVideo
+
+    NODE_CLASS_MAPPINGS.update(
+        {
+            "Magi2_TextToVideo": Magi2TextToVideo,
+            "Magi2_ReferenceToVideo": Magi2ReferenceToVideo,
+        }
+    )
+    NODE_DISPLAY_NAME_MAPPINGS.update(
+        {
+            "Magi2_TextToVideo": "Magi2 Text to Video",
+            "Magi2_ReferenceToVideo": "Magi2 Reference to Video",
+        }
+    )
+except ImportError as exc:  # pragma: no cover - only hit outside ComfyUI
+    LOGGER.debug("[Magi2] generation nodes not registered: %s", exc)
+
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]
