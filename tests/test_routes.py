@@ -94,3 +94,41 @@ def test_existing_filenames_returns_recorded_names(tmp_path):
     ledger.add_asset(str(tmp_path), {"assetId": "1", "filename": "a.png"})
     ledger.add_asset(str(tmp_path), {"assetId": "2", "filename": "b.mp4"})
     assert routes._existing_filenames(str(tmp_path)) == {"a.png", "b.mp4"}
+
+
+def test_refresh_task_updates_record_on_success(monkeypatch, tmp_path):
+    from nodes import ledger
+
+    ledger.add_task(str(tmp_path), {"taskId": "9", "status": "succeeded", "seed": -1})
+
+    async def fake_get_generation(api_key, task_id):
+        return {
+            "id": task_id,
+            "status": "succeeded",
+            "output": {"videoUrl": "https://x/9.mp4", "seed": 42, "resolution": "1080p"},
+            "createdAt": "2026-12-14T10:30:00.000Z",
+        }
+
+    monkeypatch.setattr(routes.client, "get_generation", fake_get_generation)
+    result = asyncio.run(routes._refresh_task("k", str(tmp_path), "9"))
+    assert result["videoUrl"] == "https://x/9.mp4"
+    assert result["seed"] == 42
+    assert result["expired"] is False
+    stored = ledger.read_tasks(str(tmp_path))[0]
+    assert stored["seed"] == 42
+    assert stored["videoUrl"] == "https://x/9.mp4"
+
+
+def test_refresh_task_marks_expired_on_404(monkeypatch, tmp_path):
+    from nodes import ledger
+
+    ledger.add_task(str(tmp_path), {"taskId": "9", "status": "succeeded"})
+
+    async def fake_get_generation(api_key, task_id):
+        raise routes.client.Magi2Error("generation_not_found", "gone", 404)
+
+    monkeypatch.setattr(routes.client, "get_generation", fake_get_generation)
+    result = asyncio.run(routes._refresh_task("k", str(tmp_path), "9"))
+    assert result["expired"] is True
+    stored = ledger.read_tasks(str(tmp_path))[0]
+    assert stored["expired"] is True

@@ -83,3 +83,17 @@ def add_task(storage_dir: str, record: dict) -> None:
     records = read_tasks(storage_dir)
     records.append(record)
     _write(resolve_dir(storage_dir) / TASKS_FILENAME, records)
+
+
+def update_task(storage_dir: str, task_id: str, changes: dict) -> dict | None:
+    """Merge ``changes`` into the task with ``task_id`` and return it."""
+    records = read_tasks(storage_dir)
+    updated = None
+    for record in records:
+        if str(record.get("taskId")) == str(task_id):
+            record.update(changes)
+            updated = record
+            break
+    if updated is not None:
+        _write(resolve_dir(storage_dir) / TASKS_FILENAME, records)
+    return updated

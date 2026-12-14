@@ -1,8 +1,10 @@
 // Task history for the Magi2 Task History node.
 //
 // The Sand AI API has no task list endpoint, so the list comes from the local
-// ledger. This extension lists successful tasks, shows details on hover, and
-// copies the task id on click.
+// ledger. This extension lists successful tasks with their resolution,
+// duration, status, and creation time; hovering a row shows full details, and
+// clicking a row queries the task live and plays its video. A task that has
+// passed its retention window returns 404 and is marked expired.
 
 import { app } from "../../../scripts/app.js";
 import { copyText, el, fetchJson, widgetValue } from "./magi2_common.js";
@@ -48,6 +50,11 @@ function detailRow(label, value) {
 	]);
 }
 
+function shortTime(value) {
+	if (!value) return "";
+	return String(value).replace("T", " ").replace(/\.\d+Z?$/, "").replace(/Z$/, "");
+}
+
 function buildHistory(node) {
 	const container = el("div", {
 		style: { display: "flex", flexDirection: "column", gap: "6px", padding: "4px", width: "100%" },
@@ -79,6 +86,7 @@ function buildHistory(node) {
 
 	function renderList() {
 		const rows = tasks.map((task) => {
+			const expired = task.expired === true;
 			const details = el("div", {
 				style: {
 					display: "none",
@@ -95,24 +103,35 @@ function buildHistory(node) {
 				detailRow("aspectRatio", task.aspectRatio),
 				detailRow("resolution", task.resolution),
 				detailRow("seed", task.seed),
+				detailRow("width", task.width),
+				detailRow("height", task.height),
 				detailRow("videoUrl", task.videoUrl),
 				detailRow("urlExpiresAt", task.urlExpiresAt),
 				detailRow("createdAt", task.createdAt),
 			]);
 
 			const row = el("div", {
-				style: { display: "flex", flexDirection: "column", gap: "2px", padding: "4px", cursor: "pointer", borderRadius: "4px" },
-				title: "Click to copy the task id",
-				onclick: async () => {
-					const ok = await copyText(String(task.taskId));
-					status.textContent = ok ? `Copied ${task.taskId}` : `Copy failed for ${task.taskId}`;
+				style: {
+					display: "flex",
+					flexDirection: "column",
+					gap: "2px",
+					padding: "4px",
+					cursor: expired ? "default" : "pointer",
+					opacity: expired ? "0.5" : "1",
+					borderRadius: "4px",
 				},
+				title: expired ? "Task expired; the server no longer returns it" : "Click to query and play the video",
+				onclick: () => { if (!expired) playTask(task); },
 				onmouseenter: () => { details.style.display = "flex"; },
 				onmouseleave: () => { details.style.display = "none"; },
 			}, [
-				el("div", { style: { display: "flex", alignItems: "center", gap: "6px" } }, [
+				el("div", { style: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" } }, [
 					el("span", { style: { fontSize: "12px", fontFamily: "monospace" } }, String(task.taskId)),
 					badge(task.status),
+					task.resolution ? el("span", { style: { fontSize: "10px", color: "#aaa" } }, task.resolution) : null,
+					task.duration ? el("span", { style: { fontSize: "10px", color: "#aaa" } }, `${task.duration}s`) : null,
+					el("span", { style: { fontSize: "10px", color: "#888" } }, shortTime(task.createdAt)),
+					expired ? el("span", { style: { color: "#ef4444", fontSize: "10px" } }, "expired") : null,
 				]),
 				details,
 			]);
@@ -140,10 +159,59 @@ function buildHistory(node) {
 		}
 	}
 
+	async function playTask(task) {
+		status.textContent = `Querying ${task.taskId}…`;
+		try {
+			const payload = await fetchJson(`/magi2/tasks/${task.taskId}/refresh`, {
+				api_key_name: widgetValue(node, "api_key_name", ""),
+				storage_dir: widgetValue(node, "storage_dir", ""),
+			});
+			const record = payload.item || {};
+			if (record.expired) {
+				status.textContent = `${task.taskId} has expired; the server no longer returns it.`;
+				await refresh();
+				return;
+			}
+			if (!record.videoUrl) {
+				status.textContent = `${task.taskId} has no video URL (status: ${record.status || "unknown"}).`;
+				await refresh();
+				return;
+			}
+			status.textContent = `Playing ${task.taskId}.`;
+			showOverlay(record);
+			await refresh();
+		} catch (error) {
+			status.textContent = `Query failed: ${error.message}`;
+		}
+	}
+
+	function showOverlay(record) {
+		const overlay = el("div", {
+			style: {
+				position: "fixed",
+				inset: "0",
+				background: "rgba(0,0,0,0.8)",
+				display: "flex",
+				flexDirection: "column",
+				alignItems: "center",
+				justifyContent: "center",
+				gap: "8px",
+				zIndex: "10000",
+			},
+			onclick: () => overlay.remove(),
+		}, [
+			el("video", { src: record.videoUrl, controls: "", autoplay: "", style: { maxWidth: "80vw", maxHeight: "70vh", borderRadius: "6px", background: "#000" } }),
+			el("div", { style: { color: "#ccc", fontSize: "12px" } }, `${record.taskId} · ${record.resolution || ""} · ${record.duration || ""}s`),
+			el("div", { style: { color: "#888", fontSize: "11px" } }, "Click anywhere to close"),
+		]);
+		document.body.append(overlay);
+	}
+
 	refreshButton.addEventListener("click", refresh);
 
-	const widget = node.widgets?.find((w) => w.name === "storage_dir");
-	if (widget) {
+	for (const name of ["api_key_name", "storage_dir"]) {
+		const widget = node.widgets?.find((w) => w.name === name);
+		if (!widget) continue;
 		const original = widget.callback;
 		widget.callback = function (...args) {
 			const result = original?.apply(this, args);

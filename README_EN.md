@@ -24,7 +24,7 @@ and audio), at 1080p, 1–30 seconds.
 | **Magi2 Query Task** | Fetch a task by id and wait for its video |
 | **Magi2 Asset Manager** | Upload local media, list uploaded assets, click to copy an id, delete, verify existence |
 | **Magi2 Asset ID** | Type an asset id and get an `asset://` reference |
-| **Magi2 Task History** | List successful tasks, hover for details, click to copy the task id |
+| **Magi2 Task History** | List successful tasks (resolution, duration, status, created time); click to query live and play the video; hover for details |
 | **Magi2 Balance** | Show the organization's available balance, with a Refresh button; no outputs |
 
 Other features:
@@ -118,6 +118,24 @@ History reads another and the task never appears. The Asset Manager's
   id yourself.
 - **`tasks.json`**: written only when a task **succeeds**. Each record holds the
   prompt, duration, aspect ratio, resolution, seed, and video URL.
+
+## Task History and task retention
+
+Task History lists the locally recorded successful tasks, each row showing the
+task id, status, resolution, duration, and creation time, with full details on
+hover. **Clicking a row** queries the server live by task id
+(`GET /v2/generations/{id}`), gets a fresh video link, opens a player, and
+writes the returned fields (seed, width, height, actual duration) back to the
+local record.
+
+- **Sand AI does not publish a task retention window.** The docs mention a
+  "task retention period" but give no number (unlike Volcengine Ark, which
+  states 7 days). A task past its window returns `404 generation_not_found`;
+  the row is then marked `expired` (greyed) and is not queried again.
+- **A video link is valid for 60 minutes**, so every click queries live for a
+  fresh link rather than caching one.
+- Task queries allow **20 per 60 seconds**; one click per query cannot trip
+  that limit.
 
 ## Asset Manager previews and rate limiting
 

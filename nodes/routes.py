@@ -187,6 +187,54 @@ async def handle_tasks(request: web.Request) -> web.Response:
     return web.json_response({"items": ledger.read_tasks(storage_dir)})
 
 
+async def _refresh_task(api_key: str, storage_dir: str, task_id: str) -> dict:
+    """Query one task, update its ledger record, and return the merged record.
+
+    A 404 means the task has passed its retention window; the record is marked
+    ``expired`` so the frontend can show it and stop re-querying.
+    """
+    try:
+        task = await client.get_generation(api_key, task_id)
+    except client.Magi2Error as exc:
+        if exc.code in ("generation_not_found", "HTTP404"):
+            ledger.update_task(storage_dir, task_id, {"expired": True})
+            return {"taskId": task_id, "expired": True}
+        raise
+    output = task.get("output") or {}
+    changes = {
+        "expired": False,
+        "status": task.get("status"),
+        "videoUrl": output.get("videoUrl"),
+        "urlExpiresAt": output.get("urlExpiresAt"),
+        "duration": output.get("duration"),
+        "aspectRatio": output.get("aspectRatio"),
+        "resolution": output.get("resolution"),
+        "seed": output.get("seed"),
+        "width": output.get("width"),
+        "height": output.get("height"),
+        "mediaDuration": output.get("mediaDuration"),
+        "createdAt": task.get("createdAt"),
+    }
+    changes = {k: v for k, v in changes.items() if v is not None}
+    merged = ledger.update_task(storage_dir, task_id, changes)
+    return merged or {"taskId": task_id, **changes}
+
+
+async def handle_task_refresh(request: web.Request) -> web.Response:
+    storage_dir = request.query.get("storage_dir", "")
+    api_key_name = request.query.get("api_key_name", "")
+    task_id = request.match_info.get("task_id", "")
+    try:
+        api_key = config.get_api_key(api_key_name)
+    except config.ConfigError as exc:
+        return _error(str(exc))
+    try:
+        record = await _refresh_task(api_key, storage_dir, task_id)
+    except client.Magi2Error as exc:
+        return _error(str(exc))
+    return web.json_response({"item": record})
+
+
 async def handle_balance(request: web.Request) -> web.Response:
     api_key_name = request.query.get("api_key_name", "")
     try:
@@ -231,5 +279,6 @@ def register_routes() -> None:
     routes.post("/magi2/assets/upload")(handle_upload)
     routes.delete("/magi2/assets/{asset_id}")(handle_delete)
     routes.get("/magi2/tasks")(handle_tasks)
+    routes.get("/magi2/tasks/{task_id}/refresh")(handle_task_refresh)
     routes.get("/magi2/balance")(handle_balance)
     LOGGER.info("[Magi2] registered HTTP routes")

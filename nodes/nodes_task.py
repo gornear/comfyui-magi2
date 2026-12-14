@@ -124,10 +124,15 @@ class Magi2TaskHistory(io.ComfyNode):
             display_name="Magi2 Task History",
             category="api node/Magi2",
             description=(
-                "Browse successful magi-2 tasks recorded locally. Hover a row for "
-                "details, click to copy the task id."
+                "Browse successful magi-2 tasks recorded locally. Click a row to "
+                "query the task and play its video; hover for details."
             ),
             inputs=[
+                io.Combo.Input(
+                    "api_key_name",
+                    options=config.list_api_key_names() or ["<none>"],
+                    tooltip="Which entry of api_keys.json to use when querying a task.",
+                ),
                 io.String.Input(
                     "storage_dir",
                     default="",
@@ -139,6 +144,6 @@ class Magi2TaskHistory(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, storage_dir="") -> io.NodeOutput:
+    def execute(cls, api_key_name="", storage_dir="") -> io.NodeOutput:
         # Everything happens in the frontend extension; there is nothing to run.
         return io.NodeOutput()
