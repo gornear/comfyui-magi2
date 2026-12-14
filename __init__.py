@@ -36,4 +36,22 @@ try:
 except ImportError as exc:  # pragma: no cover - only hit outside ComfyUI
     LOGGER.debug("[Magi2] generation nodes not registered: %s", exc)
 
+try:
+    from .nodes.nodes_task import Magi2QueryTask, Magi2TaskHistory
+
+    NODE_CLASS_MAPPINGS.update(
+        {
+            "Magi2_QueryTask": Magi2QueryTask,
+            "Magi2_TaskHistory": Magi2TaskHistory,
+        }
+    )
+    NODE_DISPLAY_NAME_MAPPINGS.update(
+        {
+            "Magi2_QueryTask": "Magi2 Query Task",
+            "Magi2_TaskHistory": "Magi2 Task History",
+        }
+    )
+except ImportError as exc:  # pragma: no cover - only hit outside ComfyUI
+    LOGGER.debug("[Magi2] task nodes not registered: %s", exc)
+
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]
