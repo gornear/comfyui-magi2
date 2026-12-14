@@ -1,0 +1,115 @@
+# comfyui-magi2
+
+[English](README_EN.md) | 中文说明
+
+用于 **Sand AI 开放平台** 的 ComfyUI 节点：**magi-2** 视频生成。通过 HTTP
+直接调用 Sand AI API，把生成的视频接回 ComfyUI 的 `VIDEO` 流，可保存、预览
+或继续接其他节点。
+
+magi-2 支持文生视频和参考生视频（参考图片 / 视频 / 音频），输出 1080p，
+时长 1–30 秒。
+
+> **为什么有 Asset Manager 和 Task History**：Sand AI 的 API **没有列表
+> 接口**——既不能列出你上传过的素材，也不能列出你创建过的任务。所以本项目
+> 在本地维护两份账本（`assets.json` 和 `tasks.json`），Asset Manager 和
+> Task History 节点读取它们来显示列表。这是 API 的硬限制，不是设计选择。
+
+## 功能
+
+| 节点 | 说明 |
+|---|---|
+| **Magi2 Text to Video** | 文生视频 |
+| **Magi2 Reference to Video** | 参考生视频，参考图片 / 视频 / 音频 |
+| **Magi2 Query Task** | 按任务 ID 查询并等待出片 |
+| **Magi2 Asset Manager** | 上传本地素材、列出已上传素材、点击复制 ID、删除、校验存在性 |
+| **Magi2 Asset ID** | 手动填写 asset id，输出 `asset://` 引用 |
+| **Magi2 Task History** | 列出成功任务，悬浮显示详情，点击复制任务 ID |
+| **Magi2 Balance** | 查询组织可用余额 |
+
+其他特性：
+
+- 阻塞（等待出片）与非阻塞（立即返回任务 ID）两种模式
+- 参考素材用 `asset://` 引用或公网 HTTPS URL
+- 生成节点输出 `video`、`task_id`、`status`、`seed`
+
+## 素材规则
+
+magi-2 **不接受内联 base64**。参考素材只有两种来源：
+
+- **`asset://<id>`**：先用 **Magi2 Asset Manager** 上传本地文件，拿到 id，
+  再引用。本地图片、视频、音频都走这条路。
+- **公网 HTTPS URL**：素材已经在网上时直接填地址。
+
+所以生成节点的参考槽位**只接受字符串**。本地文件统一在 Asset Manager 里
+上传，生成节点本身不上传，也就不会每次运行都重复上传。
+
+上传限制（来自官方文档）：
+
+| 类型 | 格式 | 单文件 | 每任务 |
+|---|---|---|---|
+| 图片 | JPEG / PNG / WebP / BMP / TIFF / GIF / HEIC / HEIF | < 30 MB | 最多 10 张 |
+| 视频 | MP4 / MOV (H.264 / H.265) | ≤ 200 MB，2–30 秒 | 最多 5 段，共 ≤ 30 秒 |
+| 音频 | WAV / MP3 | ≤ 15 MB，2–30 秒 | 最多 5 段，共 ≤ 30 秒 |
+
+## 安装
+
+```bash
+cd ComfyUI/custom_nodes
+git clone <本仓库地址> comfyui-magi2
+pip install -r comfyui-magi2/requirements.txt
+```
+
+重启 ComfyUI。节点出现在 `api node/Magi2` 分类下。
+
+唯一依赖是 `httpx`，ComfyUI 已自带。
+
+## 配置凭证
+
+在 `comfyui-magi2/` 下新建 `api_keys.json`（可复制 `api_keys.json.example`）：
+
+```json
+[
+  {
+    "customName": "Sand-Main",
+    "apiKey": "你的 Sand AI API Key"
+  }
+]
+```
+
+- `customName` 是节点里唯一暴露的值，密钥本身不会写进工作流。
+- API Key 在 Sand AI 开放平台控制台 · API Keys 创建。
+
+## 本地账本
+
+`assets.json` 和 `tasks.json` 默认放在 ComfyUI 的
+`output/magi2_assets/` 下。Asset Manager 和 Task History 节点都有
+`storage_dir` 参数，可以改成同步盘路径（如 Dropbox 目录），这样换机器也能
+读到同一份记录。
+
+- **`assets.json`**：上传成功后立即写入。因为服务器不给你列表，本地记录是
+  唯一能管理素材的手段。**如果本地记录丢了，服务器上的 asset 就无法枚举、
+  无法找回、无法删除**——官方文档也明确要求你自己保存 asset id。
+- **`tasks.json`**：只在任务**成功**时写入。记录包含 prompt、时长、宽高比、
+  分辨率、seed、视频 URL 等。
+
+## 重试策略
+
+Sand AI 的 API 区分幂等与非幂等调用：
+
+- **查询、下载、删除**：幂等，自动重试，退避 10/20/40/60 秒 + 抖动。
+- **创建任务、上传素材**：**非幂等，绝不自动重发**。重发会重复创建任务
+  （重复计费）或重复上传素材。
+
+## 更新
+
+```bash
+cd ComfyUI/custom_nodes/comfyui-magi2
+git pull
+```
+
+然后重启 ComfyUI。`requirements.txt` 有变动时再跑一次
+`pip install -r requirements.txt`。
+
+## 测试环境
+
+本项目在 **Debian 13** 上开发并测试。

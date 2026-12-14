@@ -1,0 +1,120 @@
+# comfyui-magi2
+
+[中文说明](README.md) | English
+
+ComfyUI nodes for the **Sand AI Open Platform**: **magi-2** video generation.
+Calls the Sand AI API directly over HTTP and returns the generated video as a
+ComfyUI `VIDEO` stream, ready to save, preview, or feed into other nodes.
+
+magi-2 supports text-to-video and reference-to-video (reference images, videos,
+and audio), at 1080p, 1–30 seconds.
+
+> **Why there is an Asset Manager and a Task History**: the Sand AI API has
+> **no list endpoints** — it cannot list the assets you uploaded, nor the tasks
+> you created. This project therefore keeps two local ledgers (`assets.json`
+> and `tasks.json`), and the Asset Manager and Task History nodes read them to
+> show a list. This is a hard API limit, not a design choice.
+
+## Nodes
+
+| Node | Description |
+|---|---|
+| **Magi2 Text to Video** | Generate a video from a text prompt |
+| **Magi2 Reference to Video** | Generate from a prompt plus reference images, videos, and audio |
+| **Magi2 Query Task** | Fetch a task by id and wait for its video |
+| **Magi2 Asset Manager** | Upload local media, list uploaded assets, click to copy an id, delete, verify existence |
+| **Magi2 Asset ID** | Type an asset id and get an `asset://` reference |
+| **Magi2 Task History** | List successful tasks, hover for details, click to copy the task id |
+| **Magi2 Balance** | Query the organization's available balance |
+
+Other features:
+
+- Blocking (wait for the video) and non-blocking (return the task id) modes
+- References use `asset://` or a public HTTPS URL
+- Generation nodes output `video`, `task_id`, `status`, and `seed`
+
+## Media rules
+
+magi-2 **does not accept inline base64**. A reference has only two sources:
+
+- **`asset://<id>`**: upload a local file with **Magi2 Asset Manager**, get its
+  id, then reference it. Local images, videos, and audio all go this way.
+- **Public HTTPS URL**: fill in the address when the media is already online.
+
+Reference slots therefore accept **strings only**. Local files are uploaded in
+the Asset Manager; the generation node never uploads, so it never re-uploads on
+every run.
+
+Upload limits (from the official docs):
+
+| Type | Formats | Per file | Per task |
+|---|---|---|---|
+| Image | JPEG / PNG / WebP / BMP / TIFF / GIF / HEIC / HEIF | < 30 MB | up to 10 |
+| Video | MP4 / MOV (H.264 / H.265) | ≤ 200 MB, 2–30 s | up to 5, ≤ 30 s total |
+| Audio | WAV / MP3 | ≤ 15 MB, 2–30 s | up to 5, ≤ 30 s total |
+
+## Install
+
+```bash
+cd ComfyUI/custom_nodes
+git clone <this repository> comfyui-magi2
+pip install -r comfyui-magi2/requirements.txt
+```
+
+Restart ComfyUI. The nodes appear under `api node/Magi2`.
+
+The only dependency is `httpx`, which ComfyUI already bundles.
+
+## Credentials
+
+Create `api_keys.json` under `comfyui-magi2/` (copy `api_keys.json.example`):
+
+```json
+[
+  {
+    "customName": "Sand-Main",
+    "apiKey": "your Sand AI API key"
+  }
+]
+```
+
+- `customName` is the only value exposed in nodes; the secret is never written
+  into a workflow.
+- Create the API key in the Sand AI Open Platform console under API Keys.
+
+## Local ledgers
+
+`assets.json` and `tasks.json` default to ComfyUI's
+`output/magi2_assets/`. Both the Asset Manager and Task History nodes have a
+`storage_dir` input that can point at a synced folder (such as a Dropbox
+directory), so another machine sees the same records.
+
+- **`assets.json`**: written immediately after a successful upload. Because the
+  server gives no list, the local record is the only way to manage assets. **If
+  the local record is lost, the assets on the server cannot be enumerated,
+  recovered, or deleted** — the official docs also require you to save the asset
+  id yourself.
+- **`tasks.json`**: written only when a task **succeeds**. Each record holds the
+  prompt, duration, aspect ratio, resolution, seed, and video URL.
+
+## Retry policy
+
+The Sand AI API distinguishes idempotent from non-idempotent calls:
+
+- **Query, download, delete**: idempotent, retried automatically with backoff
+  of 10/20/40/60 seconds plus jitter.
+- **Create task, upload asset**: **non-idempotent, never auto-resent.** A resend
+  would create a duplicate task (billed twice) or a duplicate asset.
+
+## Update
+
+```bash
+cd ComfyUI/custom_nodes/comfyui-magi2
+git pull
+```
+
+Then restart ComfyUI. Re-run `pip install -r requirements.txt` if it changed.
+
+## Test environment
+
+Developed and tested on **Debian 13**.
