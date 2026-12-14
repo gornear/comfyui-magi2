@@ -54,4 +54,25 @@ try:
 except ImportError as exc:  # pragma: no cover - only hit outside ComfyUI
     LOGGER.debug("[Magi2] task nodes not registered: %s", exc)
 
+try:
+    from .nodes.nodes_asset import Magi2AssetID, Magi2AssetManager
+    from .nodes.nodes_balance import Magi2Balance
+
+    NODE_CLASS_MAPPINGS.update(
+        {
+            "Magi2_AssetID": Magi2AssetID,
+            "Magi2_AssetManager": Magi2AssetManager,
+            "Magi2_Balance": Magi2Balance,
+        }
+    )
+    NODE_DISPLAY_NAME_MAPPINGS.update(
+        {
+            "Magi2_AssetID": "Magi2 Asset ID",
+            "Magi2_AssetManager": "Magi2 Asset Manager",
+            "Magi2_Balance": "Magi2 Balance",
+        }
+    )
+except ImportError as exc:  # pragma: no cover - only hit outside ComfyUI
+    LOGGER.debug("[Magi2] asset and balance nodes not registered: %s", exc)
+
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]
