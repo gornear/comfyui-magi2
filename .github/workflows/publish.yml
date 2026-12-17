@@ -1,0 +1,32 @@
+name: Publish Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build zip
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          mkdir -p build/comfyui-magi2
+          git archive --format=tar HEAD | tar -x -C build/comfyui-magi2
+          rm -rf build/comfyui-magi2/tests build/comfyui-magi2/docs build/comfyui-magi2/.github
+          rm -f build/comfyui-magi2/.gitignore build/comfyui-magi2/pytest.ini
+          (cd build && 7z a -tzip -mx7 "${GITHUB_WORKSPACE}/comfyui-magi2-${tag}.zip" comfyui-magi2)
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: comfyui-magi2-*.zip
+          generate_release_notes: true
