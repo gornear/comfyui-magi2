@@ -131,6 +131,34 @@ def test_wait_for_generation_raises_on_failed(monkeypatch):
     assert exc.value.code == "generation_failed"
 
 
+def test_wait_for_generation_returns_running_task_on_timeout(monkeypatch):
+    import comfy.model_management
+
+    monkeypatch.setattr(comfy.model_management, "throw_exception_if_processing_interrupted", lambda: None)
+
+    async def fake_get(api_key, task_id):
+        return {"status": "running"}
+
+    monkeypatch.setattr(client, "get_generation", fake_get)
+    task = asyncio.run(client.wait_for_generation("k", "t1", timeout=0, poll_interval=0.01))
+    assert task["status"] == "running"
+
+
+def test_wait_for_generation_uses_wall_clock(monkeypatch):
+    import comfy.model_management
+
+    monkeypatch.setattr(comfy.model_management, "throw_exception_if_processing_interrupted", lambda: None)
+
+    async def fake_get(api_key, task_id):
+        return {"status": "running"}
+
+    monkeypatch.setattr(client, "get_generation", fake_get)
+    # A poll interval far larger than the timeout must not be needed to trip it:
+    # the deadline is measured against the wall clock, not summed intervals.
+    task = asyncio.run(client.wait_for_generation("k", "t1", timeout=0.05, poll_interval=0.01))
+    assert task["status"] == "running"
+
+
 def test_upload_asset_returns_int_id(monkeypatch):
     import httpx
 

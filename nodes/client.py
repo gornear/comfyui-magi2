@@ -132,14 +132,18 @@ async def wait_for_generation(
     timeout: float = DEFAULT_TIMEOUT,
     poll_interval: float = DEFAULT_POLL_INTERVAL,
 ) -> dict:
-    """Poll a task until it reaches a terminal state.
+    """Poll a task until it reaches a terminal state or the timeout elapses.
 
-    Raises ``Magi2Error`` on failure or timeout. If ComfyUI's Cancel button is
-    pressed while waiting, the interrupt is re-raised so ComfyUI can unwind.
+    Raises ``Magi2Error`` on failure or when polling keeps failing. On timeout
+    the still-running task dict is returned so the caller can report the task id
+    instead of failing the workflow. If ComfyUI's Cancel button is pressed while
+    waiting, the interrupt is re-raised so ComfyUI can unwind.
     """
+    import time
+
     import comfy.model_management as model_management
 
-    elapsed = 0.0
+    start = time.monotonic()
     consecutive_network_errors = 0
     while True:
         model_management.throw_exception_if_processing_interrupted()
@@ -163,7 +167,6 @@ async def wait_for_generation(
                 task_id, consecutive_network_errors, MAX_NETWORK_RETRIES, exc.message,
             )
             await asyncio.sleep(poll_interval)
-            elapsed += poll_interval
             continue
         consecutive_network_errors = 0
         status = task.get("status")
@@ -175,16 +178,17 @@ async def wait_for_generation(
                 str(error.get("code") or status),
                 str(error.get("message") or f"Task {task_id} ended with status {status}"),
             )
+        elapsed = time.monotonic() - start
         if elapsed >= timeout:
-            raise Magi2Error(
-                "Timeout",
-                f"Task {task_id} did not finish within {int(timeout)}s "
-                f"(last status: {status}). The task may still be running; "
-                f"query it later with Magi2 Query Task.",
+            # The task is still running, not failed. Return it so the caller can
+            # hand the task id to the user instead of failing the workflow.
+            LOGGER.info(
+                "[Magi2] task %s still %s after %ds; returning without waiting further",
+                task_id, status, int(elapsed),
             )
+            return task
         LOGGER.info("[Magi2] task %s status=%s elapsed=%ds/%ds", task_id, status, int(elapsed), int(timeout))
         await asyncio.sleep(poll_interval)
-        elapsed += poll_interval
 
 
 def _upload_files(filename: str, data: bytes, content_type: str) -> dict:

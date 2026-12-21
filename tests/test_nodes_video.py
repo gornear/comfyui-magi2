@@ -1,6 +1,29 @@
 from nodes import nodes_video
 
 
+def _params(**overrides):
+    """The full parameter set a generation node passes to run_generation."""
+    params = {
+        "api_key_name": "default",
+        "model": "magi-2",
+        "prompt": "hi",
+        "duration": 5,
+        "aspect_ratio": "16:9",
+        "resolution": "1080p",
+        "enhance_prompt": None,
+        "generate_audio": True,
+        "seed": -1,
+        "watermark": False,
+        "safety_identifier": "",
+        "non_blocking": False,
+        "storage_dir": "",
+        "timeout": 1800,
+        "poll_interval": 5,
+    }
+    params.update(overrides)
+    return params
+
+
 def test_build_parts_text_only():
     parts = nodes_video.build_parts("hello", [], [], [])
     assert parts == [{"type": "text", "text": "hello"}]
@@ -55,3 +78,41 @@ def test_build_body_includes_seed_when_set():
     assert body["enhancePrompt"] is True
     assert body["watermark"] is True
     assert body["safetyIdentifier"] == "user-1"
+
+
+def test_run_generation_returns_task_id_when_wait_times_out(monkeypatch):
+    import asyncio
+
+    from comfy_execution.graph_utils import ExecutionBlocker
+
+    async def fake_create(api_key, body):
+        return "t1"
+
+    async def fake_wait(api_key, task_id, timeout, poll_interval):
+        return {"status": "running"}
+
+    monkeypatch.setattr(nodes_video.client, "create_generation", fake_create)
+    monkeypatch.setattr(nodes_video.client, "wait_for_generation", fake_wait)
+    monkeypatch.setattr(nodes_video.config, "get_api_key", lambda name: "k")
+
+    out = asyncio.run(nodes_video.run_generation("magi-2", _params(timeout=1800)))
+    assert isinstance(out.result[0], ExecutionBlocker)
+    assert out.result[1] == "t1"
+    assert out.result[2] == "running"
+    assert out.result[3] == -1
+
+
+def test_run_generation_non_blocking_blocks_video(monkeypatch):
+    import asyncio
+
+    from comfy_execution.graph_utils import ExecutionBlocker
+
+    async def fake_create(api_key, body):
+        return "t1"
+
+    monkeypatch.setattr(nodes_video.client, "create_generation", fake_create)
+    monkeypatch.setattr(nodes_video.config, "get_api_key", lambda name: "k")
+
+    out = asyncio.run(nodes_video.run_generation("magi-2", _params(non_blocking=True)))
+    assert isinstance(out.result[0], ExecutionBlocker)
+    assert out.result[1] == "t1"

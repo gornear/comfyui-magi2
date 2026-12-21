@@ -19,6 +19,7 @@ import logging
 
 from comfy_api.latest import io
 from comfy_api.latest._input_impl.video_types import VideoFromFile
+from comfy_execution.graph_utils import ExecutionBlocker
 
 from . import client, config, ledger
 from .constants import (
@@ -83,6 +84,11 @@ def build_body(model_id: str, parts: list[dict], params: dict) -> dict:
     return body
 
 
+def _blocked_video(reason: str) -> ExecutionBlocker:
+    """Return a blocker for the video output when no video is available."""
+    return ExecutionBlocker(reason)
+
+
 def _collect_autogrow(slots: dict | None) -> list[str]:
     """Return connected autogrow slot values, ordered by the numeric key suffix."""
     if not slots:
@@ -130,7 +136,12 @@ async def run_generation(model_id: str, params: dict) -> io.NodeOutput:
 
     if params.get("non_blocking"):
         LOGGER.info("[Magi2] submitted task %s (non-blocking)", task_id)
-        return io.NodeOutput(None, task_id, "queued", -1)
+        return io.NodeOutput(
+            _blocked_video("Non-blocking mode returns no video."),
+            task_id,
+            "queued",
+            -1,
+        )
 
     task = await client.wait_for_generation(
         api_key,
@@ -138,6 +149,18 @@ async def run_generation(model_id: str, params: dict) -> io.NodeOutput:
         timeout=float(params.get("timeout") or DEFAULT_TIMEOUT),
         poll_interval=float(params.get("poll_interval") or DEFAULT_POLL_INTERVAL),
     )
+    if task.get("status") != "succeeded":
+        # The wait timed out while the task was still running. Do not fail the
+        # workflow: return the task id so the user can check it later with
+        # Magi2 Query Task.
+        status = task.get("status") or "running"
+        LOGGER.info("[Magi2] task %s still %s at timeout; returning task id", task_id, status)
+        reason = (
+            f"Timed out after {int(float(params.get('timeout') or DEFAULT_TIMEOUT))}s; "
+            f"the video is not ready yet (task status: {status}). "
+            f"Query the task later with Magi2 Query Task."
+        )
+        return io.NodeOutput(_blocked_video(reason), task_id, status, -1)
     output = task.get("output") or {}
     video_url = output.get("videoUrl")
     if not video_url:
