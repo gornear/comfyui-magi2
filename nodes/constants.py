@@ -2,7 +2,7 @@
 
 The Sand AI API has no endpoint that reports which models an account has
 opened, so the node schemas are driven by this table instead. Values are taken
-from the official magi-2 API reference.
+from the official MAGI-2.5 API reference.
 """
 
 from dataclasses import dataclass
@@ -26,18 +26,18 @@ class ModelSpec:
 
 
 MODELS: dict[str, ModelSpec] = {
-    "magi-2": ModelSpec(
-        model_id="magi-2",
+    "magi-2-5": ModelSpec(
+        model_id="magi-2-5",
         resolutions=["1080p"],
         default_resolution="1080p",
         aspect_ratios=["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
-        duration_min=1,
+        duration_min=4,
         duration_max=30,
         duration_default=5,
-        max_images=10,
-        max_videos=5,
-        max_audios=5,
-        max_parts=21,
+        max_images=50,
+        max_videos=10,
+        max_audios=10,
+        max_parts=71,
     ),
 }
 

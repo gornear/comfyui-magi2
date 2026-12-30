@@ -1,14 +1,17 @@
 from nodes import constants
 
 
-def test_magi2_model_spec():
-    spec = constants.MODELS["magi-2"]
-    assert spec.model_id == "magi-2"
+def test_magi2_5_model_spec():
+    spec = constants.MODELS["magi-2-5"]
+    assert spec.model_id == "magi-2-5"
     assert spec.resolutions == ["1080p"]
-    assert spec.max_images == 10
-    assert spec.max_videos == 5
-    assert spec.max_audios == 5
-    assert spec.max_parts == 21
+    assert spec.duration_min == 4
+    assert spec.duration_max == 30
+    assert spec.max_images == 50
+    assert spec.max_videos == 10
+    assert spec.max_audios == 10
+    assert spec.max_parts == 71
+    assert "magi-2" not in constants.MODELS
 
 
 def test_aspect_ratios_include_adaptive():
