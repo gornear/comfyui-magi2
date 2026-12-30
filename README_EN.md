@@ -2,12 +2,13 @@
 
 [中文说明](README.md) | English
 
-ComfyUI nodes for the **Sand AI Open Platform**: **magi-2** video generation.
-Calls the Sand AI API directly over HTTP and returns the generated video as a
-ComfyUI `VIDEO` stream, ready to save, preview, or feed into other nodes.
+ComfyUI nodes for the **Sand AI Open Platform**: **MAGI-2.5** (`magi-2-5`) video
+generation. Calls the Sand AI API directly over HTTP and returns the generated
+video as a ComfyUI `VIDEO` stream, ready to save, preview, or feed into other
+nodes.
 
-magi-2 supports text-to-video and reference-to-video (reference images, videos,
-and audio), at 1080p, 1–30 seconds.
+MAGI-2.5 supports text-to-video and reference-to-video (reference images,
+videos, and audio), at 1080p, 4–30 seconds.
 
 > **Why there is an Asset Manager and a Task History**: the Sand AI API has
 > **no list endpoints** — it cannot list the assets you uploaded, nor the tasks
@@ -49,7 +50,7 @@ below.
 
 ## Media rules
 
-magi-2 **does not accept inline base64**. A reference has only two sources:
+MAGI-2.5 **does not accept inline base64**. A reference has only two sources:
 
 - **`asset://<id>`**: upload a local file with **Magi2 Asset Manager**, get its
   id, then reference it. Local images, videos, and audio all go this way.
@@ -63,9 +64,9 @@ Upload limits (from the official docs):
 
 | Type | Formats | Per file | Per task |
 |---|---|---|---|
-| Image | JPEG / PNG / WebP / BMP / TIFF / GIF / HEIC / HEIF | < 30 MB | up to 10 |
-| Video | MP4 / MOV (H.264 / H.265) | ≤ 200 MB, 2–30 s | up to 5, ≤ 30 s total |
-| Audio | WAV / MP3 | ≤ 15 MB, 2–30 s | up to 5, ≤ 30 s total |
+| Image | JPEG / PNG / WebP / BMP / TIFF / GIF / HEIC / HEIF | < 30 MB | up to 50 |
+| Video | MP4 / MOV (H.264 / H.265) | ≤ 200 MB, 2–30 s | up to 10, ≤ 30 s total |
+| Audio | WAV / MP3 | ≤ 15 MB, 2–30 s | up to 10, ≤ 30 s total |
 
 ## Install
 
