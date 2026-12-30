@@ -270,7 +270,7 @@
       ],
       "widgets_values": [
         "Sand-Main",
-        "magi-2",
+        "magi-2-5",
         "",
         30,
         "9:16",
@@ -288,7 +288,7 @@
       ],
       "widgets_values_named": {
         "api_key_name": "Sand-Main",
-        "model": "magi-2",
+        "model": "magi-2-5",
         "prompt": "",
         "duration": 30,
         "aspect_ratio": "9:16",

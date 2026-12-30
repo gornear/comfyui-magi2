@@ -122,7 +122,7 @@
       ],
       "widgets_values": [
         "Sand-Main",
-        "magi-2",
+        "magi-2-5",
         "清晨，海浪轻拍礁石，镜头缓慢向前推进",
         5,
         "adaptive",
@@ -140,7 +140,7 @@
       ],
       "widgets_values_named": {
         "api_key_name": "Sand-Main",
-        "model": "magi-2",
+        "model": "magi-2-5",
         "prompt": "清晨，海浪轻拍礁石，镜头缓慢向前推进",
         "duration": 5,
         "aspect_ratio": "adaptive",
