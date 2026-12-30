@@ -42,7 +42,7 @@ def test_create_generation_returns_id(monkeypatch):
             return FakeResponse()
 
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: FakeClient())
-    task_id = asyncio.run(client.create_generation("k", {"model": "magi-2"}))
+    task_id = asyncio.run(client.create_generation("k", {"model": "magi-2-5"}))
     assert task_id == "987654321"
     assert captured["url"] == "https://api.sandai.cn/v2/generations"
     assert captured["headers"]["Authorization"] == "Bearer k"
@@ -70,7 +70,7 @@ def test_create_generation_does_not_retry_on_5xx(monkeypatch):
 
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: FakeClient())
     with pytest.raises(client.Magi2Error):
-        asyncio.run(client.create_generation("k", {"model": "magi-2"}))
+        asyncio.run(client.create_generation("k", {"model": "magi-2-5"}))
     assert calls["n"] == 1
 
 
@@ -93,7 +93,7 @@ def test_create_generation_surfaces_generation_id(monkeypatch):
 
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: FakeClient())
     with pytest.raises(client.Magi2Error) as exc:
-        asyncio.run(client.create_generation("k", {"model": "magi-2"}))
+        asyncio.run(client.create_generation("k", {"model": "magi-2-5"}))
     assert "42" in str(exc.value)
 
 
