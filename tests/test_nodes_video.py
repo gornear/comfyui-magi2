@@ -5,7 +5,7 @@ def _params(**overrides):
     """The full parameter set a generation node passes to run_generation."""
     params = {
         "api_key_name": "default",
-        "model": "magi-2",
+        "model": "magi-2-5",
         "prompt": "hi",
         "duration": 5,
         "aspect_ratio": "16:9",
@@ -22,6 +22,16 @@ def _params(**overrides):
     }
     params.update(overrides)
     return params
+
+
+def test_reference_node_uses_magi2_5_limits():
+    schema = nodes_video.Magi2ReferenceToVideo.define_schema()
+    by_name = {i.id: i for i in schema.inputs}
+    assert by_name["model"].default == "magi-2-5"
+    assert by_name["duration"].min == 4
+    assert by_name["reference_images"].template.max == 50
+    assert by_name["reference_videos"].template.max == 10
+    assert by_name["reference_audios"].template.max == 10
 
 
 def test_build_parts_text_only():
@@ -51,13 +61,13 @@ def test_build_parts_passes_public_url_through():
 
 def test_build_body_has_required_fields():
     body = nodes_video.build_body(
-        "magi-2",
+        "magi-2-5",
         [{"type": "text", "text": "hi"}],
         {"duration": 5, "aspect_ratio": "16:9", "resolution": "1080p", "seed": -1,
          "enhance_prompt": None, "generate_audio": True, "watermark": False,
          "safety_identifier": ""},
     )
-    assert body["model"] == "magi-2"
+    assert body["model"] == "magi-2-5"
     assert body["duration"] == 5
     assert body["aspectRatio"] == "16:9"
     assert body["resolution"] == "1080p"
@@ -69,7 +79,7 @@ def test_build_body_has_required_fields():
 
 def test_build_body_includes_seed_when_set():
     body = nodes_video.build_body(
-        "magi-2", [{"type": "text", "text": "hi"}],
+        "magi-2-5", [{"type": "text", "text": "hi"}],
         {"duration": 5, "aspect_ratio": "adaptive", "resolution": "1080p", "seed": 42,
          "enhance_prompt": True, "generate_audio": False, "watermark": True,
          "safety_identifier": "user-1"},
@@ -95,7 +105,7 @@ def test_run_generation_returns_task_id_when_wait_times_out(monkeypatch):
     monkeypatch.setattr(nodes_video.client, "wait_for_generation", fake_wait)
     monkeypatch.setattr(nodes_video.config, "get_api_key", lambda name: "k")
 
-    out = asyncio.run(nodes_video.run_generation("magi-2", _params(timeout=1800)))
+    out = asyncio.run(nodes_video.run_generation("magi-2-5", _params(timeout=1800)))
     assert isinstance(out.result[0], ExecutionBlocker)
     assert out.result[1] == "t1"
     assert out.result[2] == "running"
@@ -113,6 +123,6 @@ def test_run_generation_non_blocking_blocks_video(monkeypatch):
     monkeypatch.setattr(nodes_video.client, "create_generation", fake_create)
     monkeypatch.setattr(nodes_video.config, "get_api_key", lambda name: "k")
 
-    out = asyncio.run(nodes_video.run_generation("magi-2", _params(non_blocking=True)))
+    out = asyncio.run(nodes_video.run_generation("magi-2-5", _params(non_blocking=True)))
     assert isinstance(out.result[0], ExecutionBlocker)
     assert out.result[1] == "t1"

@@ -1,6 +1,6 @@
-"""The two magi-2 generation nodes.
+"""The two magi-2.5 generation nodes.
 
-magi-2 has one model and one ``parts`` structure: text-only and reference
+magi-2.5 has one model and one ``parts`` structure: text-only and reference
 generation differ only by whether reference parts are present. Two nodes keep
 the text-only UI clean, because ``io.Autogrow`` maxima are fixed at
 node-definition time and a single node would show empty reference slots to a
@@ -184,14 +184,14 @@ def _base_inputs() -> list:
             options=config.list_api_key_names() or ["<none>"],
             tooltip="Which entry of api_keys.json to use.",
         ),
-        io.Combo.Input("model", options=list(MODELS), default="magi-2"),
+        io.Combo.Input("model", options=list(MODELS), default="magi-2-5"),
         io.String.Input(
             "prompt",
             default="",
             multiline=True,
             tooltip="Text prompt describing the video to generate.",
         ),
-        io.Int.Input("duration", default=5, min=1, max=30, tooltip="Output length in seconds."),
+        io.Int.Input("duration", default=5, min=4, max=30, tooltip="Output length in seconds."),
         io.Combo.Input("aspect_ratio", options=ASPECT_RATIOS, default="adaptive"),
         io.Combo.Input("resolution", options=RESOLUTIONS, default="1080p"),
         io.Boolean.Input("enhance_prompt", default=False, tooltip="Enable prompt enhancement."),
@@ -258,7 +258,7 @@ class Magi2TextToVideo(io.ComfyNode):
             node_id="Magi2_TextToVideo",
             display_name="Magi2 Text to Video",
             category="api node/Magi2",
-            description="Generate a video from a text prompt with magi-2.",
+            description="Generate a video from a text prompt with magi-2.5.",
             inputs=_base_inputs(),
             outputs=_base_outputs(),
         )
@@ -271,7 +271,7 @@ class Magi2TextToVideo(io.ComfyNode):
 class Magi2ReferenceToVideo(io.ComfyNode):
     @classmethod
     def define_schema(cls):
-        spec = MODELS["magi-2"]
+        spec = MODELS["magi-2-5"]
         return io.Schema(
             node_id="Magi2_ReferenceToVideo",
             display_name="Magi2 Reference to Video",
